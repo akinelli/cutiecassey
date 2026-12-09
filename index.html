@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For You 💌</title>
+<style>
+  :root { --pink:#ff5c8a; --soft:#ffe3ec; --dark:#7a1f3d; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    font-family:"Segoe UI", system-ui, sans-serif; color:var(--dark);
+    background:linear-gradient(160deg,#fff0f5,#ffd1e0); text-align:center; overflow-x:hidden;
+  }
+  .screen { display:none; padding:24px; width:100%; max-width:480px; }
+  .screen.active { display:block; animation:fade .6s ease; }
+  @keyframes fade { from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none} }
+  h1 { font-size:1.9rem; margin:.4em 0; }
+  p { font-size:1.1rem; line-height:1.5; }
+  img.gif { width:100%; max-width:320px; border-radius:16px; box-shadow:0 8px 24px rgba(0,0,0,.15); }
+  .emoji-big { font-size:5rem; animation:beat 1s infinite; }
+  @keyframes beat { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+  button {
+    font:inherit; font-weight:600; border:none; border-radius:999px; cursor:pointer;
+    padding:14px 28px; margin:8px; transition:transform .15s;
+  }
+  button:active { transform:scale(.95); }
+  .yes { background:var(--pink); color:#fff; font-size:1.2rem; }
+  .no  { background:#fff; color:var(--dark); border:2px solid var(--pink); }
+  .choice { display:block; width:100%; background:#fff; color:var(--dark); border:2px solid var(--pink); }
+  .choice:hover { background:var(--soft); }
+  .card { background:#fff; border-radius:20px; padding:24px; margin:16px 0; box-shadow:0 8px 24px rgba(122,31,61,.15); }
+  .back { background:transparent; color:var(--dark); text-decoration:underline; font-weight:400; }
+  /* When YES takes over the screen */
+  .yes.huge { position:fixed; inset:0; width:100vw; height:100vh; border-radius:0; margin:0; z-index:10; font-size:3rem; }
+  .heart { position:fixed; top:-30px; font-size:24px; pointer-events:none; animation:fall linear forwards; z-index:20; }
+  @keyframes fall { to { transform:translateY(110vh) rotate(360deg); opacity:.8; } }
+  iframe { width:100%; border:0; border-radius:12px; }
+</style>
+</head>
+<body>
+
+<!-- SCREEN 1: THE QUESTION -->
+<div id="ask" class="screen active">
+  <div class="emoji-big">🥺</div>
+  <h1 id="askTitle">Will you date me?</h1>
+  <p id="askSub">This is for uuuu.</p>
+  <div>
+    <button id="yesBtn" class="yes">Yesss 💖</button>
+    <button id="noBtn" class="no">Ayaw ko</button>
+  </div>
+</div>
+
+<!-- SCREEN 2: YES! + MENU -->
+<div id="menu" class="screen">
+  <img id="yesGif" class="gif" alt="Celebration">
+  <h1>She said yes!! 🎉</h1>
+  <p>Pick something to open:</p>
+  <button class="choice" data-open="flower">🌸 Fav FLower</button>
+  <button class="choice" data-open="message">💌 Message for you</button>
+  <button class="choice" data-open="song">🎵 Your Favorite Song</button>
+</div>
+
+<!-- SCREEN 3: DETAILS -->
+<div id="flower" class="screen">
+  <div class="card">
+    <div class="emoji-big" id="flowerEmoji"></div>
+    <h1 id="flowerName"></h1>
+    <p id="flowerText"></p>
+  </div>
+  <button class="back" data-back>← Back</button>
+</div>
+
+<div id="message" class="screen">
+  <div class="card">
+    <h1>💌 For you</h1>
+    <img class="gif" src="https://media1.tenor.com/m/4n4cErvEq_sAAAAd/yapapa-cat.gif" alt="" style="margin:8px 0 16px">
+    <p id="messageText" style="white-space:pre-line"></p>
+  </div>
+  <button class="back" data-back>← Back</button>
+</div>
+
+<div id="song" class="screen">
+  <div class="card">
+    <h1 id="songTitle"></h1>
+    <p id="songText"></p>
+    <div id="songEmbed"></div>
+  </div>
+  <button class="back" data-back>← Back</button>
+</div>
+
+<audio id="bgm" src="calla - wave to earth.mp3" loop></audio>
+<script>
+/* ============================================================
+   ✏️  EDIT THIS PART — everything personal lives here
+   ============================================================ */
+const CONFIG = {
+  herName: "Cassey",   // e.g. "Cassey"
+
+  // Celebration GIF shown after she says yes.
+  // Tip: search tenor.com or giphy.com, open a GIF, right-click the image -> "Copy image address"
+  // (the link should end in .gif). Paste it between the quotes.
+  yesGif: "https://giphy.com/gifs/AI3byo5MVXOvV2j1ZC",
+
+  flower: {
+    emoji: "🌷",
+    name: "Tulips",
+    text: "Pink tulips symbolize gentle love, warmth, affection, and caring"
+  },
+
+  message: `Haiii bebe loafeyyyyy Cassey!
+
+Happy 8 months sa atinnnnn!!! >< grabe tibay natin nuhhh? parang kailan lang nagkakahiyaan pa tayo sa isa't isa HAHAAHAHAHAHAHAHAHAHA. I am always happy when I am with you, palagi ka nakikinig sa mga rants ko and everything about my day. I am thankful for everything, especially sa mga times na nahihirapan tayo, mas pinipili pa rin natin na magstay find our ways back to each other. And pasensya na rin po kung madalas tayo nag aaway TvT. I thank you, very very much for being there for me, always remember love na love ka ng bebe aki na ituh kahit ano pa man mangyari ikaw at ikaw lang ang gusto ko >:)).Stay Strong sa atinnnnn po I loafff you so muchhh and missuuu moree! I hope we get to meet each other personally soon. 🥰🥰 
+
+— Aki/Anth`,
+
+  song: {
+    title: "Last Night on Earth — Green Day",
+    text: "This one reminds me of you.",
+    // Optional: paste a YouTube video ID (the part after v= in the link).
+    // Example: for https://www.youtube.com/watch?v=dQw4w9WgXcQ  use "dQw4w9WgXcQ"
+    youtubeId: "5_A7VlJEspI"
+  }
+};
+/* ============================================================ */
+
+const $ = id => document.getElementById(id);
+const show = id => {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+};
+
+/* Fill in the content */
+$("yesGif").src = CONFIG.yesGif;
+$("yesGif").onerror = () => { $("yesGif").style.display = "none"; };   // hide if link is broken
+$("flowerEmoji").textContent = CONFIG.flower.emoji;
+$("flowerName").textContent = CONFIG.flower.name;
+$("flowerText").textContent = CONFIG.flower.text;
+$("messageText").textContent = CONFIG.message;
+$("songTitle").textContent = "🎵 " + CONFIG.song.title;
+$("songText").textContent = CONFIG.song.text;
+function loadSong() {
+  if (CONFIG.song.youtubeId) {
+    $("songEmbed").innerHTML =
+      `<iframe height="220" src="https://www.youtube.com/embed/${CONFIG.song.youtubeId}?start=16" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+  }
+}
+function stopSong() {
+  $("songEmbed").innerHTML = "";
+}
+
+/* The "No" button grows the "Yes" button */
+const noLines = ["No", "Are you sure? 🥺", "Really sure??", "Think again 💭", "Pretty please?", "Last chance 😭", "..."];
+let noClicks = 0;
+const yesBtn = $("yesBtn"), noBtn = $("noBtn");
+
+function pushNo() {
+  noClicks++;
+  noBtn.textContent = noLines[Math.min(noClicks, noLines.length - 1)];
+  const scale = 1 + noClicks * 0.55;
+  yesBtn.style.transform = `scale(${scale})`;
+  yesBtn.style.margin = `${8 + noClicks * 14}px`;
+  if (noClicks >= 6) {                 // YES takes over everything, "No" is gone
+    yesBtn.style.transform = "";
+    yesBtn.style.margin = "";
+    yesBtn.classList.add("huge");
+    yesBtn.textContent = "Yes 💖";
+    noBtn.style.display = "none";
+  }
+}
+noBtn.addEventListener("click", pushNo);
+
+yesBtn.addEventListener("click", () => {
+  yesBtn.classList.remove("huge");
+  show("menu");
+  rainHearts();
+});
+
+const bgm = $("bgm");
+bgm.volume = 0.5;
+
+document.querySelectorAll("[data-open]").forEach(b =>
+  b.addEventListener("click", () => {
+    show(b.dataset.open);
+    if (b.dataset.open === "message") bgm.play().catch(() => {});
+    if (b.dataset.open === "song") loadSong();
+  }));
+
+document.querySelectorAll("[data-back]").forEach(b =>
+  b.addEventListener("click", () => {
+    bgm.pause();
+    stopSong();
+    show("menu");
+  }));
+
+function rainHearts() {
+  const icons = ["💖","💕","💗","🌸","✨"];
+  for (let i = 0; i < 40; i++) {
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.textContent = icons[Math.floor(Math.random() * icons.length)];
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.fontSize = 16 + Math.random() * 24 + "px";
+    h.style.animationDuration = 2 + Math.random() * 3 + "s";
+    h.style.animationDelay = Math.random() * 1.5 + "s";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 6500);
+  }
+}
+</script>
+</body>
+</html>
